@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuochiang — A little corner of the internet</title>
+  <meta name="description" content="A personal space by Kuochiang. A quiet corner of the internet, currently exploring what's next.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#F7F5EF" id="theme-color">
+
+  <link rel="canonical" href="https://kuochiang.cc/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kuochiang — A little corner of the internet">
+  <meta property="og:description" content="A personal space by Kuochiang. Currently exploring what's next.">
+  <meta property="og:url" content="https://kuochiang.cc/">
+
+  <style>
+    :root {
+      --bg: #F7F5EF;
+      --fg: #292923;
+      --muted: #77766E;
+      --ink: #292923;
+      --accent: #D98B68;
+      --sage: #D8DCCB;
+      --line: #E4E1D6;
+
+      --drift-x: 12px;
+      --drift-y: -9px;
+      --spin: 0.8deg;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1B1A16;
+      --fg: #EFEAE1;
+      --muted: #9A968B;
+      --ink: #E8E2D6;
+      --accent: #D98B68;
+      --sage: #7C8A70;
+      --line: #35332C;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1B1A16;
+        --fg: #EFEAE1;
+        --muted: #9A968B;
+        --ink: #E8E2D6;
+        --accent: #D98B68;
+        --sage: #7C8A70;
+        --line: #35332C;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+      padding: 0 32px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1040px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- decorative background ---------- */
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+    }
+
+    :root[data-theme="dark"] .grain {
+      opacity: 0.035;
+      mix-blend-mode: screen;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .grain {
+        opacity: 0.035;
+        mix-blend-mode: screen;
+      }
+    }
+
+    .deco {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .deco svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.1;
+      stroke-linecap: round;
+    }
+
+    .curve-a {
+      top: 4%;
+      left: 52%;
+      width: min(560px, 44vw);
+      opacity: 0.3;
+      animation: drift 27s ease-in-out infinite;
+    }
+
+    .curve-b {
+      bottom: 2%;
+      left: -8%;
+      width: min(420px, 38vw);
+      opacity: 0.18;
+      animation: drift 31s ease-in-out infinite -6s;
+    }
+
+    .curve-c {
+      top: 28%;
+      right: -6%;
+      width: min(300px, 24vw);
+      opacity: 0.16;
+      animation: drift 23s ease-in-out infinite -13s;
+    }
+
+    .ring-1 {
+      top: 10%;
+      right: 9%;
+      width: min(210px, 20vw);
+      animation: drift 33s ease-in-out infinite -4s;
+    }
+
+    .ring-1 svg {
+      opacity: 0.16;
+      stroke-width: 1;
+      animation: spin 34s linear infinite;
+    }
+
+    .ring-2 {
+      bottom: 14%;
+      right: 27%;
+      width: min(96px, 10vw);
+      animation: drift 25s ease-in-out infinite -9s;
+    }
+
+    .ring-2 svg {
+      opacity: 0.2;
+      stroke-width: 1;
+      animation: spin 26s linear infinite reverse;
+    }
+
+    .accent {
+      top: 42%;
+      right: 14%;
+      width: min(104px, 11vw);
+      height: min(104px, 11vw);
+      animation: drift 19s ease-in-out infinite -3s;
+    }
+
+    .accent span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.9;
+      animation: pulse 10s ease-in-out infinite;
+    }
+
+    .sage {
+      bottom: 9%;
+      right: 20%;
+      width: min(124px, 13vw);
+      height: min(124px, 13vw);
+      animation: drift 29s ease-in-out infinite -17s;
+    }
+
+    .sage span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background: var(--sage);
+      opacity: 0.75;
+      animation: tilt 24s ease-in-out infinite;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: 0.35;
+    }
+
+    .dot-1 {
+      top: 24%;
+      right: 6%;
+      animation: drift 21s ease-in-out infinite;
+    }
+
+    .dot-2 {
+      bottom: 30%;
+      right: 44%;
+      animation: drift 17s ease-in-out infinite -5s;
+    }
+
+    .dot-3 {
+      top: 16%;
+      left: 6%;
+      opacity: 0.25;
+      animation: drift 26s ease-in-out infinite -11s;
+    }
+
+    @keyframes drift {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(var(--drift-x), var(--drift-y), 0) rotate(var(--spin));
+      }
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(0.98);
+      }
+      50% {
+        transform: scale(1.03);
+      }
+    }
+
+    @keyframes tilt {
+      0%, 100% {
+        transform: rotate(12deg);
+      }
+      50% {
+        transform: rotate(22deg);
+      }
+    }
+
+    /* ---------- content ---------- */
+
+    .wordmark {
+      padding: 40px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      color: var(--muted);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 0 72px;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(30px, 5.6vw, 46px);
+      line-height: 1.22;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 10px;
+      font-size: clamp(16px, 3.6vw, 19px);
+    }
+
+    .note {
+      margin: 0 0 40px;
+      color: var(--muted);
+      font-size: clamp(15px, 3.4vw, 17px);
+    }
+
+    .link {
+      align-self: flex-start;
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 17px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--line);
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .link:hover,
+    .link:focus-visible {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .domain {
+      margin: 48px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .domain code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      padding-bottom: 1px;
+      border-bottom: 1px solid var(--accent);
+      border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    footer {
+      width: 100%;
+      max-width: 560px;
+      padding: 18px 0 40px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .theme-toggle {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      margin: 0 -10px 0 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .theme-toggle[hidden] {
+      display: none;
+    }
+
+    .theme-toggle:hover {
+      color: var(--fg);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      color: var(--fg);
+    }
+
+    .theme-toggle svg {
+      width: 18px;
+      height: 18px;
+      display: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .theme-toggle .icon-system {
+      display: block;
+    }
+
+    html[data-theme="light"] .icon-system,
+    html[data-theme="dark"] .icon-system {
+      display: none;
+    }
+
+    html[data-theme="light"] .icon-light,
+    html[data-theme="dark"] .icon-dark {
+      display: block;
+    }
+
+    /* ---------- responsive ---------- */
+
+    @media (max-width: 900px) {
+      .curve-a {
+        left: 44%;
+        width: min(420px, 52vw);
+        opacity: 0.22;
+      }
+
+      .sage {
+        right: 4%;
+        bottom: 4%;
+      }
+
+      .accent {
+        top: 46%;
+        right: 6%;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 0 24px;
+      }
+
+      main {
+        padding: 56px 0 48px;
+      }
+
+      /* 移动端减少装饰数量与幅度 */
+      .curve-c,
+      .ring-2,
+      .dot-2,
+      .dot-3 {
+        display: none;
+      }
+
+      .curve-a {
+        top: 2%;
+        left: 34%;
+        width: 78vw;
+        opacity: 0.18;
+      }
+
+      .curve-b {
+        left: -18%;
+        width: 70vw;
+        opacity: 0.14;
+      }
+
+      .ring-1 {
+        top: 8%;
+        right: -6%;
+        width: 34vw;
+      }
+
+      .accent {
+        top: auto;
+        bottom: 12%;
+        right: 4%;
+        width: 20vw;
+      }
+
+      .sage {
+        bottom: 2%;
+        right: -4%;
+        width: 24vw;
+        opacity: 0.6;
+      }
+
+      .dot-1 {
+        top: 18%;
+        right: 8%;
+      }
+
+      :root {
+        --drift-x: 6px;
+        --drift-y: -5px;
+        --spin: 0.4deg;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .deco,
+      .deco *,
+      .grain {
+        animation: none !important;
+      }
+
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      try {
+        var v = localStorage.getItem('theme');
+        if (v === 'light' || v === 'dark') {
+          document.documentElement.setAttribute('data-theme', v);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="grain"></div>
+
+    <div class="deco curve-a">
+      <svg viewBox="0 0 520 360" aria-hidden="true">
+        <path d="M6 340C96 274 130 178 258 152 374 128 470 178 514 248"></path>
+        <path d="M6 272C92 214 142 130 256 106 360 84 450 128 502 188"></path>
+        <path d="M24 206C104 158 156 92 266 70 358 52 440 90 486 140"></path>
+      </svg>
+    </div>
+
+    <div class="deco curve-b">
+      <svg viewBox="0 0 420 300" aria-hidden="true">
+        <path d="M2 232C74 264 152 254 208 198 264 142 330 122 418 134"></path>
+        <path d="M2 288C78 316 160 306 218 254 276 202 340 184 418 196"></path>
+      </svg>
+    </div>
+
+    <div class="deco curve-c">
+      <svg viewBox="0 0 300 420" aria-hidden="true">
+        <path d="M156 6C226 76 88 140 154 212 220 284 90 342 150 414"></path>
+        <path d="M96 6C166 76 28 140 94 212 160 284 30 342 90 414"></path>
+      </svg>
+    </div>
+
+    <div class="deco ring-1">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="92"></circle>
+        <circle cx="100" cy="100" r="58"></circle>
+      </svg>
+    </div>
+
+    <div class="deco ring-2">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45"></circle>
+      </svg>
+    </div>
+
+    <div class="deco accent"><span></span></div>
+    <div class="deco sage"><span></span></div>
+
+    <span class="deco dot dot-1"></span>
+    <span class="deco dot dot-2"></span>
+    <span class="deco dot dot-3"></span>
+  </div>
+
+  <div class="wrap">
+    <header class="wordmark">TRANSIT</header>
+
+    <main>
+      <h1>A little corner of the internet.</h1>
+      <p class="subtitle">A personal space by Kuochiang.</p>
+      <p class="note">Currently exploring what's next.</p>
+      <a class="link" href="https://kuochiang.cc" rel="noopener">Visit kuochiang.cc</a>
+      <p class="domain">You are visiting <code id="hostname">kuochiang.cc</code></p>
+    </main>
+
+    <footer>
+      <span>© Lu Kuochiang</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Theme: follow system">
+        <svg class="icon-system" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2.5" y="4" width="19" height="12.5" rx="2"></rect>
+          <path d="M8.5 20.5h7M12 16.5v4"></path>
+        </svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+        </svg>
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var el = document.getElementById('hostname');
+      var host = window.location.hostname;
+      if (el && host) {
+        el.textContent = host;
+      }
+    })();
+
+    (function () {
+      var STORAGE_KEY = 'theme';
+      var ORDER = ['system', 'light', 'dark'];
+      var LABELS = {
+        system: 'Theme: follow system. Switch to light.',
+        light: 'Theme: light. Switch to dark.',
+        dark: 'Theme: dark. Switch to follow system.'
+      };
+      var COLORS = {
+        light: '#F7F5EF',
+        dark: '#1B1A16'
+      };
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var meta = document.getElementById('theme-color');
+      var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function stored() {
+        try {
+          var v = localStorage.getItem(STORAGE_KEY);
+          return (v === 'light' || v === 'dark') ? v : 'system';
+        } catch (e) {
+          return 'system';
+        }
+      }
+
+      function current() {
+        var v = root.getAttribute('data-theme');
+        return (v === 'light' || v === 'dark') ? v : 'system';
+      }
+
+      function effective() {
+        return current() === 'system' ? (media.matches ? 'dark' : 'light') : current();
+      }
+
+      function apply(mode, persist) {
+        if (mode === 'system') {
+          root.removeAttribute('data-theme');
+        } else {
+          root.setAttribute('data-theme', mode);
+        }
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEY, mode);
+          } catch (e) {}
+        }
+        btn.setAttribute('aria-label', LABELS[mode]);
+        btn.setAttribute('title', LABELS[mode]);
+        meta.setAttribute('content', COLORS[effective()]);
+      }
+
+      function onSystemChange() {
+        if (current() === 'system') {
+          apply('system', false);
+        }
+      }
+
+      if (media.addEventListener) {
+        media.addEventListener('change', onSystemChange);
+      } else if (media.addListener) {
+        media.addListener(onSystemChange);
+      }
+
+      btn.addEventListener('click', function () {
+        apply(ORDER[(ORDER.indexOf(current()) + 1) % ORDER.length], true);
+      });
+
+      apply(stored(), false);
+      btn.hidden = false;
+    })();
+  </script>
+</body>
+</html>
