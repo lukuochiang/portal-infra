@@ -9,7 +9,8 @@
 ```
 transit-website/
 ├── index.html     # 唯一页面：结构 + 内联 CSS + 内联原生 JS（无依赖、无构建）
-├── favicon.svg    # 极简 favicon（避免浏览器 404 /favicon.ico）
+├── favicon.svg    # 图标（矢量版，现代浏览器优先）
+├── favicon.ico    # 同一图形的 16/32/48/64/128/256 多尺寸位图版
 ├── .gitignore     # 忽略 .idea/、.DS_Store
 └── README.md      # 本说明
 ```
