@@ -4,249 +4,489 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome — This domain is reserved for future use.</title>
-  <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="This domain is reserved for future use.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#eef1f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f141b" media="(prefers-color-scheme: dark)">
+
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 
-  <!-- og:url 有意省略：本页同时服务多个域名，写死的 URL 会指向错误主机 -->
+  <!-- og:url is intentionally omitted: this page serves many domains, so a
+       hardcoded URL would point at the wrong host. -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Reserved">
+  <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Welcome — This domain is reserved for future use.">
   <meta property="og:description" content="This domain is reserved for future use.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Welcome — This domain is reserved for future use.">
+  <meta name="twitter:description" content="This domain is reserved for future use.">
+
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card-bg: #ffffff;
-      --border: #e6e9ef;
-      --host-bg: #f4f6f9;
-      --host-border-hover: #cbd2dc;
-      --text: #1f2933;
-      --muted: #7b8794;
-      --radius: 16px;
-      --shadow: 0 4px 20px rgba(31, 41, 51, 0.06);
+      /* ---- Palette: teal accent echoes the favicon's status dot ---- */
+      --bg:        #eef1f3;
+      --plate:     #ffffff;
+      --ink:       #1f2933;
+      --muted:     #7b8794;
+      --border:    #e3e7ee;
+      --accent:    #3da38c;
+      --accent-soft: #e6f3ef;
+      --grid:      rgba(61, 163, 140, 0.06);
+      --shadow:    0 24px 60px rgba(20, 30, 40, .10), 0 2px 8px rgba(20, 30, 40, .04);
+
+      /* ---- Type ---- */
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --space: clamp(18px, 4vw, 40px);
+
+      color-scheme: light dark;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    /* Dark mode follows the OS only — there is no manual switch. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:        #0f141b;
+        --plate:     #161c24;
+        --ink:       #e6eaef;
+        --muted:     #93a0ad;
+        --border:    #26303b;
+        --accent:    #5fc2a8;
+        --accent-soft: #14241f;
+        --grid:      rgba(95, 194, 168, 0.05);
+        --shadow:    0 24px 60px rgba(0, 0, 0, .42), 0 2px 8px rgba(0, 0, 0, .2);
+      }
     }
 
-    html, body {
-      height: 100%;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: var(--space);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: 24px;
-      line-height: 1.5;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      transition: background-color .4s ease, color .4s ease;
     }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 48px 40px;
-      max-width: 460px;
+    /* ---------- Ambient: grid + a faint teal wash ---------- */
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, #000 25%, transparent 82%);
+              mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, #000 25%, transparent 82%);
+    }
+
+    .ambient__wash {
+      position: absolute;
+      top: -22vw;
+      right: -16vw;
+      width: 56vw;
+      height: 56vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+    }
+
+    /* ---------- The plate ---------- */
+
+    .plate {
+      position: relative;
+      z-index: 1;
       width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+      background: var(--plate);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: clamp(30px, 5vw, 44px) clamp(26px, 5.5vw, 42px) clamp(24px, 4vw, 32px);
       text-align: center;
-      animation: cardIn 0.4s ease both;
+      animation: plateIn .5s ease both;
     }
 
-    .icon {
-      margin-bottom: 20px;
-      display: inline-block;
-      color: var(--text);
+    /* Teal rule along the top edge of the plate. */
+    .plate::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg,
+        var(--accent),
+        color-mix(in srgb, var(--accent) 22%, transparent) 58%,
+        transparent);
     }
 
-    .globe {
+    @keyframes plateIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .mark svg {
+      width: 22px;
+      height: 22px;
       display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3;
+      stroke-linecap: round;
     }
 
     .meridian {
       transform-box: fill-box;
       transform-origin: center;
-      animation: globeSpin 8s ease-in-out infinite;
+      animation: globeSpin 14s ease-in-out infinite;
     }
 
     @keyframes globeSpin {
       0%, 100% { transform: scaleX(1); }
       25%, 75% { transform: scaleX(0); }
-      50% { transform: scaleX(-1); }
+      50%      { transform: scaleX(-1); }
     }
 
-    h1 {
-      font-size: 28px;
+    .brand__text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      font-family: var(--mono);
+    }
+
+    .brand__name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+    }
+
+    .brand__desc {
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .status .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .title {
+      margin: 0 0 10px;
+      font-size: clamp(2.1rem, 7vw, 2.9rem);
       font-weight: 600;
-      margin-bottom: 12px;
-      letter-spacing: -0.01em;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
     }
 
     .desc {
-      font-size: 15px;
+      margin: 0 auto 26px;
+      max-width: 36ch;
+      font-size: clamp(.95rem, 2.4vw, 1.05rem);
       color: var(--muted);
-      margin-bottom: 20px;
+      text-wrap: pretty;
+    }
+
+    /* ---------- Domain block: the subject of the page ---------- */
+
+    .host-block {
+      padding: 14px 0 16px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .host-block__label {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     .host {
-      display: inline-block;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text);
-      background: var(--host-bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 16px;
-      word-break: break-all;
-      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      padding: 0;
+      font-family: var(--mono);
+      font-size: clamp(1.3rem, 5.6vw, 1.7rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      text-align: left;
+      color: var(--ink);
+      background: none;
+      border: 0;
       cursor: pointer;
-      user-select: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: color .2s ease;
     }
 
-    .host:hover {
-      border-color: var(--host-border-hover);
+    .host span { overflow-wrap: anywhere; }
+
+    .host:hover { color: var(--accent); }
+    .host:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+    .host svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: .55;
+      transition: opacity .2s ease, transform .2s ease;
     }
 
-    .host:active {
-      transform: scale(0.98);
-    }
+    .host:hover svg { opacity: 1; transform: translateY(-1px); }
 
-    .footer {
-      font-size: 13px;
+    .note {
+      margin: 16px auto 0;
+      font-size: clamp(11px, 3vw, 12.5px);
+      white-space: nowrap;
       color: var(--muted);
     }
 
+    .meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 26px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ---------- Toast ---------- */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 10;
+      transform: translate(-50%, 12px);
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: rgba(31, 41, 51, .94);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      max-width: min(90vw, 460px);
+      text-align: center;
+      overflow-wrap: anywhere;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
     @media (max-width: 480px) {
-      .card {
-        padding: 36px 24px;
-      }
-
-      h1 {
-        font-size: 24px;
-      }
-    }
-
-    @keyframes cardIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f141b;
-        --card-bg: #171c24;
-        --border: #262d38;
-        --host-bg: #1e242e;
-        --host-border-hover: #3a4350;
-        --text: #e4e7eb;
-        --muted: #9aa5b1;
-        --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-      }
+      .plate { padding: 26px 20px 22px; }
+      .status { margin-bottom: 20px; }
+      .host-block { padding: 12px 0 14px; }
+      .meta { letter-spacing: 0.1em; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .card {
-        animation: none;
-      }
-      .meridian {
-        animation: none;
-      }
-      .host:active {
-        transform: none;
-      }
+      .plate { animation: none; }
+      .meridian { animation: none; }
+      .host:hover svg { transform: none; }
+      * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="icon" aria-hidden="true">
-      <svg class="globe" viewBox="0 0 100 100" width="44" height="44" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-        <circle cx="50" cy="50" r="44"/>
-        <ellipse cx="50" cy="50" rx="44" ry="15"/>
-        <line x1="6" y1="50" x2="94" y2="50"/>
-        <g class="meridian">
-          <ellipse cx="50" cy="50" rx="18" ry="44"/>
-        </g>
-      </svg>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__wash"></div>
+  </div>
+
+  <main class="plate" aria-labelledby="page-title">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44"></circle>
+          <ellipse cx="50" cy="50" rx="44" ry="15"></ellipse>
+          <line x1="6" y1="50" x2="94" y2="50"></line>
+          <g class="meridian"><ellipse cx="50" cy="50" rx="18" ry="44"></ellipse></g>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">RESERVED</span>
+        <span class="brand__desc">A placeholder address</span>
+      </span>
     </div>
-    <h1>Welcome</h1>
+
+    <div class="status"><span class="dot" aria-hidden="true"></span> Reserved for future use</div>
+
+    <h1 class="title" id="page-title">Welcome</h1>
     <p class="desc">This domain is reserved for future use.</p>
-    <div class="host" id="hostname" role="button" tabindex="0" title="Click to copy" aria-label="Copy domain name">—</div>
-    <p class="footer">Nothing to see here.</p>
+
+    <div class="host-block">
+      <span class="host-block__label">Domain</span>
+      <button class="host" id="hostname" type="button">
+        <span id="domain">—</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+          <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="note">Serves any domain pointed here. Nothing to see yet.</p>
+
+    <footer class="meta">
+      <span>EST. <span id="today">—</span></span>
+      <span>One page · no build</span>
+    </footer>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
-      var host = window.location.hostname;
-      var el = document.getElementById('hostname');
-      if (!el) return;
-
-      var display = host && host.length ? host : 'unknown host';
-      el.textContent = display;
-
-      var resetTimer;
-      function flash(message) {
-        el.textContent = message;
-        clearTimeout(resetTimer);
-        resetTimer = setTimeout(function () {
-          el.textContent = display;
-        }, 1200);
+      var host = window.location.hostname || '';
+      var domainEl = document.getElementById('domain');
+      var btn = document.getElementById('hostname');
+      if (domainEl) domainEl.textContent = host && host.length ? host : 'unknown host';
+      if (btn) {
+        btn.setAttribute('aria-label', 'Copy ' + (host && host.length ? host : 'domain name'));
       }
 
-      function copyHost() {
-        if (!host || !host.length) {
-          flash('unknown host');
-          return;
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(host).then(
-            function () { flash('Copied ✓'); },
-            function () { fallbackCopy(host); }
-          );
-        } else {
-          fallbackCopy(host);
-        }
+      var today = document.getElementById('today');
+      if (today) {
+        try {
+          today.textContent = new Intl.DateTimeFormat('en-US', {
+            month: 'short', day: 'numeric', year: 'numeric'
+          }).format(new Date()).toUpperCase();
+        } catch (e) {}
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var toastEl = document.getElementById('toast');
+      var toastTimer = null;
+
+      function toast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2200);
       }
 
-      function fallbackCopy(text) {
+      function fallback(text) {
         try {
           var ta = document.createElement('textarea');
           ta.value = text;
+          ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          flash('Copied ✓');
-        } catch (e) {
-          flash('Copy failed');
-        }
+          var ok = document.execCommand('copy');
+          ta.remove();
+          if (ok) { toast('Copied: ' + text); return; }
+        } catch (e) {}
+        toast('Auto-copy is blocked. Address: ' + text);
       }
 
-      el.addEventListener('click', copyHost);
-      el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          copyHost();
+      function copy(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { toast('Copied: ' + text); },
+            function () { fallback(text); }
+          );
+          return;
         }
-      });
+        fallback(text);
+      }
+
+      var btn = document.getElementById('hostname');
+      if (btn) {
+        var host = window.location.hostname || '';
+        var text = host && host.length ? host : 'unknown host';
+        btn.addEventListener('click', function () { copy(text); });
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copy(text); }
+        });
+      }
     })();
   </script>
 </body>
