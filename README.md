@@ -4,10 +4,11 @@
 
 ## 特性
 
-- **整页「预留牌」版面**：青绿强调（取自 `favicon.svg` 的状态点），卡片顶部青绿细条、地球徽标（子午线缓慢旋转）+ `Reserved for future use` 状态胶囊 + `Welcome` 主标题；当前域名放在上下细线的分区里、左对齐大号等宽展示（可点击复制），底部两段式 meta（`EST.` 日期 / `One page · no build`）。
+- **「域名注册凭证」版面**：青绿强调（取自 `favicon.svg` 的状态点），卡片改为左对齐的编辑式排版——顶部青绿细条、编号报头（地球徽标 + `NO. 001 / REGISTRY` + 三态主题按钮）、`Domain parked` 状态胶囊 + `Welcome` 主标题；当前域名放在带青绿竖条的凭证字段卡里、左对齐大号等宽展示（可点击复制，成功后字段卡内联显示 `COPIED`），底部两段式 meta（`EST.` 日期 / `One page · no build`）。背景是细网格 + 淡青绿光晕 + 三层呼应的呼吸同心圆环；加载时卡片浮入、内部区块错落浮现。
 - **多域名共用**：`#domain` 由 `window.location.hostname` 动态注入（用 `textContent`，避免 XSS）；`og:url` 有意省略——写死的 URL 会指向错误主机。
-- **主题跟随系统**：不提供手动切换，深浅色完全由 `prefers-color-scheme` 驱动，`theme-color` 用两条带 `media` 的 meta 自动跟随，`:root` 内声明 `color-scheme: light dark`。
-- **一键复制域名**：`navigator.clipboard` → `document.execCommand('copy')` 回退 → 完全受限（如 `file://`）时 toast 直接展示完整地址；复制反馈为底部 `aria-live` toast，替代原地闪字。
+- **三态主题**：报头右侧圆形按钮循环 `跟随系统 🖥️ → 夜间 🌙 → 日间 ☀️`，选择存在 `localStorage` 的 `domain-landing.theme`；`<head>` 内联脚本在首帧前定好 `data-theme`（防闪），`theme-color` 由脚本按实际深浅同步。显式 `dark` / `light` 与 `auto`（`prefers-color-scheme` 回退）各有一套变量，图标、`aria-label`、`title` 随档位更新，系统换色时 `auto` 档自动跟随。窄屏（≤480px）隐藏编号只留按钮。
+- **一键复制域名**：`navigator.clipboard` → `document.execCommand('copy')` 回退 → 完全受限（如 `file://`）时 toast 直接展示完整地址；复制反馈为底部 `aria-live` toast + 字段卡内联 `COPIED` 标记（2.2s 后消失）。
+- **文案去重**：状态胶囊 `Domain parked` 与主描述 `This domain is reserved for future use.` 各司其职，不再重复同一句（后者与 `<title>` / `og:description` 一致，保留）。
 - **动态日期**与 `noindex, nofollow`、OG / Twitter 元数据、装饰层 `aria-hidden`、按钮 `focus-visible`、`prefers-reduced-motion` 下全部静止。
 - 零依赖、零构建、单文件 HTML（CSS / JS 内联）；静态部署于 Vercel。
 
@@ -21,6 +22,12 @@ domain-landing/
 └── README.md
 ```
 
+## 本轮升级
+
+- **重新设计**：居中排版改为左对齐「域名注册凭证」；新增编号报头、三层呼吸同心圆环、凭证式域名字段卡（青绿竖条 + 浅底）、错落入场动效、状态点呼吸、复制成功时字段卡内联 `COPIED`。
+- **文案去重**：状态胶囊由 `Reserved for future use` 改为 `Domain parked`，与主描述 `This domain is reserved for future use.` 不再重复。
+- **恢复三态主题**：报头右侧圆形按钮切换 跟随系统 / 夜间 / 日间，首屏防闪 + `localStorage` 持久化 + `theme-color` 联动；`auto` 档仍由 `prefers-color-scheme` 驱动。
+
 ## 本地预览
 
 直接用浏览器打开 `index.html` 即可（此时 `location.hostname` 为空，显示 `unknown host`）。本地起服务器访问能看到真实域名：
@@ -33,9 +40,9 @@ python3 -m http.server 8000
 
 ## 修改
 
-- 文案：`<body>` 内的 `.brand`、`.status`、`.title`、`.desc`、`.host`、`.note`、`.meta`；保持英文（`<html lang="en">`）。
-- 配色与字体：`:root`（浅色）与 `@media (prefers-color-scheme: dark) { :root { … } }`（深色）两块变量（`--bg`、`--plate`、`--ink`、`--muted`、`--border`、`--accent`、`--accent-soft`、`--grid`、`--shadow` 及 `--sans` / `--mono`）；两块需保持一致。
-- 交互：body 末尾两段 `<script>` —— 动态域名 / 日期、复制与 toast（`hostname`）。
+- 文案：`<body>` 内的 `.plate__no`、`.brand`、`.status`、`.title`、`.desc`、`.host`、`.note`、`.meta`；保持英文（`<html lang="en">`）。改状态胶囊时注意别与 `.desc` 重复。
+- 配色与字体：浅色在 `:root`，深色在 `[data-theme="dark"]` 与 `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { … } }` **两处**（变量相同，必须同步修改）：`--bg`、`--plate`、`--ink`、`--muted`、`--border`、`--accent`、`--accent-soft`、`--grid`、`--field`（凭证字段卡底）、`--ring`（同心圆环）、`--shadow` 及 `--sans` / `--mono`；`color-scheme` 由三态控制。
+- 交互：四段 `<script>` —— `<head>` 内联的首屏防闪主题脚本（读 `domain-landing.theme` 写 `data-theme`），body 末尾三段（动态域名 / 日期、复制与 toast + 字段卡 `COPIED`、三态主题按钮与 `theme-color` 同步）。
 - 不要写死域名：`#domain` 始终读取 `location.hostname`；也不要补 `og:url`。
 - 部署：Root Directory = `domain-landing`，Build / Output 留空（见根 README）。
 

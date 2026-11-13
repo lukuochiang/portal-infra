@@ -1,13 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome — This domain is reserved for future use.</title>
   <meta name="description" content="This domain is reserved for future use.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#eef1f3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f141b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="themeColor" content="#eef1f3">
+
+  <!-- Resolve the theme before first paint so there is no flash. -->
+  <script>
+    (function () {
+      var v = 'auto';
+      try { v = localStorage.getItem('domain-landing.theme') || 'auto'; } catch (e) {}
+      if (v !== 'dark' && v !== 'light') v = 'auto';
+      document.documentElement.setAttribute('data-theme', v);
+    })();
+  </script>
 
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
@@ -34,6 +43,8 @@
       --accent:    #3da38c;
       --accent-soft: #e6f3ef;
       --grid:      rgba(61, 163, 140, 0.06);
+      --field:     #f6faf9;
+      --ring:      rgba(61, 163, 140, 0.16);
       --shadow:    0 24px 60px rgba(20, 30, 40, .10), 0 2px 8px rgba(20, 30, 40, .04);
 
       /* ---- Type ---- */
@@ -42,12 +53,12 @@
 
       --space: clamp(18px, 4vw, 40px);
 
-      color-scheme: light dark;
+      color-scheme: light;
     }
 
-    /* Dark mode follows the OS only — there is no manual switch. */
-    @media (prefers-color-scheme: dark) {
-      :root {
+    /* Manual dark and OS-driven dark (auto) share one palette. */
+    [data-theme="dark"] {
+      color-scheme: dark;
         --bg:        #0f141b;
         --plate:     #161c24;
         --ink:       #e6eaef;
@@ -56,6 +67,23 @@
         --accent:    #5fc2a8;
         --accent-soft: #14241f;
         --grid:      rgba(95, 194, 168, 0.05);
+        --field:     #121b21;
+        --ring:      rgba(95, 194, 168, 0.12);
+        --shadow:    0 24px 60px rgba(0, 0, 0, .42), 0 2px 8px rgba(0, 0, 0, .2);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg:        #0f141b;
+        --plate:     #161c24;
+        --ink:       #e6eaef;
+        --muted:     #93a0ad;
+        --border:    #26303b;
+        --accent:    #5fc2a8;
+        --accent-soft: #14241f;
+        --grid:      rgba(95, 194, 168, 0.05);
+        --field:     #121b21;
+        --ring:      rgba(95, 194, 168, 0.12);
         --shadow:    0 24px 60px rgba(0, 0, 0, .42), 0 2px 8px rgba(0, 0, 0, .2);
       }
     }
@@ -112,20 +140,43 @@
       background: radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
     }
 
+    /* Concentric rings echo the globe mark: very slow, very faint. */
+    .rings {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(78vw, 680px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      animation: ringBreathe 16s ease-in-out infinite;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--ring);
+      border-radius: 50%;
+    }
+    .ring--2 { inset: 15%; }
+    .ring--3 { inset: 30%; }
+    @keyframes ringBreathe {
+      0%, 100% { transform: translate(-50%, -50%) scale(.97); opacity: .65; }
+      50%      { transform: translate(-50%, -50%) scale(1.035); opacity: 1; }
+    }
+
     /* ---------- The plate ---------- */
 
     .plate {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       overflow: hidden;
       background: var(--plate);
       border: 1px solid var(--border);
       border-radius: 18px;
       box-shadow: var(--shadow);
-      padding: clamp(30px, 5vw, 44px) clamp(26px, 5.5vw, 42px) clamp(24px, 4vw, 32px);
-      text-align: center;
+      padding: clamp(28px, 4.6vw, 40px) clamp(26px, 5.2vw, 40px) clamp(24px, 4vw, 30px);
+      text-align: left;
       animation: plateIn .5s ease both;
     }
 
@@ -148,11 +199,68 @@
       to   { opacity: 1; transform: none; }
     }
 
+    /* Staggered reveal of the slip's contents. */
+    @keyframes slipRise {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .plate__head { animation: slipRise .7s cubic-bezier(.22, 1, .36, 1) both .06s; }
+    .status      { animation: slipRise .7s cubic-bezier(.22, 1, .36, 1) both .12s; }
+    .title       { animation: slipRise .7s cubic-bezier(.22, 1, .36, 1) both .18s; }
+    .desc        { animation: slipRise .7s cubic-bezier(.22, 1, .36, 1) both .24s; }
+    .host-block  { animation: slipRise .7s cubic-bezier(.22, 1, .36, 1) both .30s; }
+    .note        { animation: slipRise .7s cubic-bezier(.22, 1, .36, 1) both .36s; }
+    .meta        { animation: slipRise .7s cubic-bezier(.22, 1, .36, 1) both .42s; }
+
+    /* Registry-slip header: mark on the left, serial + theme control on the right. */
+    .plate__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .head-acts {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .plate__no {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .plate__no b { color: var(--accent); font-weight: 700; }
+
+    /* Three-state theme control: system / dark / light. */
+    .theme-btn {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--plate);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color .2s ease, background-color .2s ease, transform .12s ease;
+    }
+    .theme-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .theme-btn:active { transform: scale(.94); }
+    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
     }
 
     .mark {
@@ -212,7 +320,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       padding: 5px 12px;
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -230,6 +338,11 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+      animation: dotPing 2.8s ease-out infinite;
+    }
+    @keyframes dotPing {
+      0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+      60%      { box-shadow: 0 0 0 8px transparent; }
     }
 
     .title {
@@ -241,8 +354,8 @@
     }
 
     .desc {
-      margin: 0 auto 26px;
-      max-width: 36ch;
+      margin: 0 0 26px;
+      max-width: 42ch;
       font-size: clamp(.95rem, 2.4vw, 1.05rem);
       color: var(--muted);
       text-wrap: pretty;
@@ -251,11 +364,41 @@
     /* ---------- Domain block: the subject of the page ---------- */
 
     .host-block {
-      padding: 14px 0 16px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      position: relative;
+      padding: 15px 16px 17px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--field);
       text-align: left;
     }
+    /* Teal tick on the left edge — the "field" of the slip. */
+    .host-block::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+    }
+    .copy-flag {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity .2s ease, transform .2s ease;
+      pointer-events: none;
+    }
+    .host-block.copied .copy-flag { opacity: 1; transform: none; }
+    .host-block.copied .host svg { opacity: 0; }
 
     .host-block__label {
       display: block;
@@ -309,7 +452,7 @@
     .host:hover svg { opacity: 1; transform: translateY(-1px); }
 
     .note {
-      margin: 16px auto 0;
+      margin: 16px 0 0;
       font-size: clamp(11px, 3vw, 12.5px);
       white-space: nowrap;
       color: var(--muted);
@@ -355,14 +498,19 @@
 
     @media (max-width: 480px) {
       .plate { padding: 26px 20px 22px; }
-      .status { margin-bottom: 20px; }
-      .host-block { padding: 12px 0 14px; }
+      .plate__head { margin-bottom: 18px; }
+      .plate__no { display: none; }
+      .status { margin-bottom: 18px; }
+      .host-block { padding: 13px 12px 15px 16px; }
       .meta { letter-spacing: 0.1em; }
+      .rings { width: 120vw; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .plate { animation: none; }
       .meridian { animation: none; }
+      .rings, .status .dot, .plate__head, .title, .desc,
+      .host-block, .note, .meta { animation: none; }
       .host:hover svg { transform: none; }
       * { transition: none !important; animation: none !important; }
     }
@@ -371,30 +519,38 @@
 <body>
   <div class="ambient" aria-hidden="true">
     <div class="ambient__wash"></div>
+    <div class="rings"><span class="ring"></span><span class="ring ring--2"></span><span class="ring ring--3"></span></div>
   </div>
 
   <main class="plate" aria-labelledby="page-title">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="44"></circle>
-          <ellipse cx="50" cy="50" rx="44" ry="15"></ellipse>
-          <line x1="6" y1="50" x2="94" y2="50"></line>
-          <g class="meridian"><ellipse cx="50" cy="50" rx="18" ry="44"></ellipse></g>
-        </svg>
-      </span>
-      <span class="brand__text">
-        <span class="brand__name">RESERVED</span>
-        <span class="brand__desc">A placeholder address</span>
-      </span>
-    </div>
+    <header class="plate__head">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="44"></circle>
+            <ellipse cx="50" cy="50" rx="44" ry="15"></ellipse>
+            <line x1="6" y1="50" x2="94" y2="50"></line>
+            <g class="meridian"><ellipse cx="50" cy="50" rx="18" ry="44"></ellipse></g>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">RESERVED</span>
+          <span class="brand__desc">A placeholder address</span>
+        </span>
+      </div>
+      <div class="head-acts">
+        <span class="plate__no" aria-hidden="true">NO. 001 <b>/</b> REGISTRY</span>
+        <button class="theme-btn" id="theme-toggle" type="button"
+                aria-label="Theme: System, click to change" title="Theme: System">🖥️</button>
+      </div>
+    </header>
 
-    <div class="status"><span class="dot" aria-hidden="true"></span> Reserved for future use</div>
+    <div class="status"><span class="dot" aria-hidden="true"></span> Domain parked</div>
 
     <h1 class="title" id="page-title">Welcome</h1>
     <p class="desc">This domain is reserved for future use.</p>
 
-    <div class="host-block">
+    <div class="host-block" id="hostBlock">
       <span class="host-block__label">Domain</span>
       <button class="host" id="hostname" type="button">
         <span id="domain">—</span>
@@ -403,6 +559,7 @@
           <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
         </svg>
       </button>
+      <span class="copy-flag" aria-hidden="true">Copied</span>
     </div>
 
     <p class="note">Serves any domain pointed here. Nothing to see yet.</p>
@@ -439,10 +596,20 @@
   <script>
     (function () {
       var toastEl = document.getElementById('toast');
+      var hostBlock = document.getElementById('hostBlock');
       var toastTimer = null;
+      var copyTimer = null;
+
+      function flashCopied(msg) {
+        if (!hostBlock || msg.indexOf('Copied:') !== 0) return;
+        hostBlock.classList.add('copied');
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { hostBlock.classList.remove('copied'); }, 2200);
+      }
 
       function toast(msg) {
         if (!toastEl) return;
+        flashCopied(msg);
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         if (toastTimer) clearTimeout(toastTimer);
@@ -487,6 +654,60 @@
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copy(text); }
         });
       }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var KEY = 'domain-landing.theme';
+      var MODES = ['auto', 'dark', 'light'];
+      var ICON = { auto: '🖥️', dark: '🌙', light: '☀️' };
+      var NAME = { auto: 'System', dark: 'Dark', light: 'Light' };
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var meta = document.getElementById('themeColor');
+
+      function now() {
+        var v = root.getAttribute('data-theme');
+        return MODES.indexOf(v) >= 0 ? v : 'auto';
+      }
+      function isDark() {
+        var v = now();
+        if (v === 'dark') return true;
+        if (v === 'light') return false;
+        try {
+          return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } catch (e) { return false; }
+      }
+      function syncMeta() {
+        if (meta) meta.setAttribute('content', isDark() ? '#0f141b' : '#eef1f3');
+      }
+      function paint() {
+        var v = now();
+        if (btn) {
+          btn.textContent = ICON[v];
+          btn.setAttribute('aria-label', 'Theme: ' + NAME[v] + ', click to change');
+          btn.setAttribute('title', 'Theme: ' + NAME[v]);
+        }
+        syncMeta();
+      }
+      function set(v) {
+        root.setAttribute('data-theme', v);
+        try { localStorage.setItem(KEY, v); } catch (e) {}
+        paint();
+      }
+      if (btn) {
+        btn.addEventListener('click', function () {
+          set(MODES[(MODES.indexOf(now()) + 1) % MODES.length]);
+        });
+      }
+      try {
+        var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+        var onScheme = function () { if (now() === 'auto') syncMeta(); };
+        if (mq && mq.addEventListener) mq.addEventListener('change', onScheme);
+        else if (mq && mq.addListener) mq.addListener(onScheme);
+      } catch (e) {}
+      paint();
     })();
   </script>
 </body>
