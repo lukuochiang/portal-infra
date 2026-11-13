@@ -10,7 +10,7 @@
 - **顶部**：`TRANSIT` 字标 + 右侧 `A little corner of the internet` 小字，下方一条细线分隔。
 - **主区**：`You are visiting <域名>` eyebrow（域名用赭陶土等宽字）、大标题（`corner` 用赭陶土斜体强调，`text-wrap: balance`）、副标题、`Currently exploring what's next.`、主站 CTA 按钮。
 - **CTA**：赭陶土描边的胶囊按钮，hover/focus 时整块填充赭陶土、文字转白、箭头右移 4px。
-- **页脚**：`© Lu Kuochiang` + 右侧三态主题按钮，上方细线分隔。
+- **页脚**：`© <当前年份> Lu Kuochiang`（年份由 JS 动态写入）+ 右侧三态主题按钮，上方细线分隔。
 
 ## 文件结构
 
@@ -35,7 +35,7 @@ domain-router/
 | 副标题 | `A personal space by Kuochiang.` |
 | 说明 | `Currently exploring what's next.` |
 | 主行动 | `Visit kuochiang.cc →` 按钮 → `https://kuochiang.cc` |
-| 页脚 | `© Lu Kuochiang` + 主题切换按钮 |
+| 页脚 | `© 2026 Lu Kuochiang`（年份由 JS 动态写入）+ 主题切换按钮 |
 
 已包含：`<title>`、`meta description`、`meta viewport`（响应式）、`theme-color`、favicon、OG 标签、`prefers-color-scheme` 深色适配、`prefers-reduced-motion` 适配。
 
@@ -71,6 +71,7 @@ domain-router/
 - 陶土圆：`pulse` 10s，`scale` 0.98 ↔ 1.03。
 - 鼠尾草方块：`tilt` 24s，12° ↔ 22°。
 - 各元素时长与负延迟各不相同，不会同步运动；只动 `transform`，不触发重排。
+- 入场：页面加载时纸张卡柔和上浮淡入（`rise` 0.8s），内部文案与背景装饰错落淡入；`prefers-reduced-motion` 下跳过。
 - `prefers-reduced-motion: reduce` 下全部动画关闭，保留静态构图。
 - `≤720px`：隐藏 `curve-c`、`ring-2`、`dot-2`、`dot-3`，并把位移变量降到 6px / 0.4deg；顶部字标与右上小字改为上下排列。
 
@@ -152,7 +153,7 @@ git push origin main
 - [ ] 桌面端与手机端排版正常，无横向滚动条
 - [ ] 纸张卡居中，四周可见有机装饰且不遮挡文字
 - [ ] `Visit kuochiang.cc` 按钮可点击、跳转正确，hover 有填充与箭头位移
-- [ ] 页脚显示 `© Lu Kuochiang`
+- [ ] 页脚显示 `© 2026 Lu Kuochiang`（年份动态）
 - [ ] 访问 `kuochiang.cyou` 时提示行显示 `kuochiang.cyou`
 - [ ] 访问 `kuochiang.bond` 时提示行显示 `kuochiang.bond`
 - [ ] 装饰线条/圆点/色块可见且不干扰文字与链接点击
