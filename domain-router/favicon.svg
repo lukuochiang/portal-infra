@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="13" fill="#F7F5EF"/>
+  <!-- incoming domains -->
+  <circle cx="13.5" cy="17" r="3.2" fill="#292923"/>
+  <circle cx="13.5" cy="31" r="3.2" fill="#292923"/>
+  <!-- terracotta route: many domains, one destination -->
+  <path d="M13.5 47 C 17 33.5, 27 41.5, 42 29" fill="none" stroke="#D98B68"
+        stroke-width="4.5" stroke-linecap="round"/>
+  <!-- home, the main site it forwards to -->
+  <path d="M40.5 27 L51 17 L61.5 27 Z" fill="#D98B68"/>
+  <rect x="43" y="26.5" width="16" height="13.5" rx="1.8" fill="#D98B68"/>
+</svg>
