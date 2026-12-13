@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local tooling / deployment
+.vercel/
+.now/
+
+# Logs and local env files
+*.log
+.env
+.env.local
+.env.*.local
